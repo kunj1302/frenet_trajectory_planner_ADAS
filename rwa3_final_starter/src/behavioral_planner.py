@@ -117,10 +117,27 @@ class BehavioralPlanner:
         # 7. Return BehaviorTree(root)
         
         # Placeholder - replace with your implementation
+        emergency_seq = Sequence("EmergencyStop", [
+            IsObstacleBlocking(),SetStopCommand()
+        ])
+
+        lane_change_seq = Sequence("LaneChange", [
+            ShouldChangeLane(),IsLaneChangeSafe(),SetLaneChangeCommand()
+        ])
+
+        follow_vehicle_seq = Sequence("FollowVehicle", [
+            IsVehicleAhead(),IsTooClose(),SetFollowCommand()
+        ])
+
+        lane_keep_seq = Sequence("LaneKeep", [
+            SetLaneKeepCommand()
+        ])
+        
         root = Selector("Root", [
-            Sequence("LaneKeep", [
-                SetLaneKeepCommand()
-            ])
+            emergency_seq,
+            lane_change_seq,
+            follow_vehicle_seq,
+            lane_keep_seq
         ])
         
         return BehaviorTree(root)
