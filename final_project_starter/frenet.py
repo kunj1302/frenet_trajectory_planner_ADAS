@@ -109,9 +109,21 @@ def cartesian_to_frenet(x: float, y: float, ref_path: ReferencePath) -> Tuple[fl
     
     Hint: Use np.linalg.norm for distance computation
     """
-    # TODO: Implement this function
+    # Find the closest point on the reference path
+    point = np.array([x, y])
+    distances = np.linalg.norm(ref_path.points - point, axis=1)
+    closest_idx = np.argmin(distances)
     
-    pass  # Remove this line when implementing
+    # Get arc length s at the closest point
+    s = ref_path.s_values[closest_idx]
+    
+    # Compute lateral offset d
+    # Vector from path point to (x, y)
+    offset_vector = point - ref_path.points[closest_idx]
+    # Dot product with normal vector (positive = left)
+    d = np.dot(offset_vector, ref_path.normals[closest_idx])
+    
+    return (s, d)
 
 
 def frenet_to_cartesian(s: float, d: float, ref_path: ReferencePath) -> Tuple[float, float]:
@@ -143,9 +155,42 @@ def frenet_to_cartesian(s: float, d: float, ref_path: ReferencePath) -> Tuple[fl
     
     Hint: Handle edge cases where s is beyond path bounds
     """
-    # TODO: Implement this function
+    # Handle edge cases where s is beyond path bounds
+    s = max(0.0, min(s, ref_path.total_length))
     
-    pass  # Remove this line when implementing
+    # Find the segment containing s using searchsorted
+    idx = np.searchsorted(ref_path.s_values, s, side='right')
+    
+    # Clamp index to valid range
+    if idx == 0:
+        idx = 1
+    elif idx >= len(ref_path.points):
+        idx = len(ref_path.points) - 1
+    
+    # Interpolate between waypoints
+    s_prev = ref_path.s_values[idx - 1]
+    s_next = ref_path.s_values[idx]
+    
+    if abs(s_next - s_prev) < 1e-9:  # Avoid division by zero
+        alpha = 0.0
+    else:
+        alpha = (s - s_prev) / (s_next - s_prev)
+    
+    # Interpolate position
+    path_point = (1 - alpha) * ref_path.points[idx - 1] + alpha * ref_path.points[idx]
+    
+    # Interpolate normal vector
+    normal = (1 - alpha) * ref_path.normals[idx - 1] + alpha * ref_path.normals[idx]
+    # Normalize the interpolated normal
+    normal_norm = np.linalg.norm(normal)
+    if normal_norm > 1e-9:
+        normal = normal / normal_norm
+    
+    # Compute Cartesian position
+    x = path_point[0] + d * normal[0]
+    y = path_point[1] + d * normal[1]
+    
+    return (x, y)
 
 
 # =============================================================================
