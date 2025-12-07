@@ -83,9 +83,30 @@ def quintic_coefficients(
     p0, v0, a0_val = start
     pf, vf, af = end
     
-    # TODO: Implement this function
+    # Set first 3 coefficients from initial conditions
+    a0 = p0
+    a1 = v0
+    a2 = a0_val / 2.0
     
-    pass  # Remove this line when implementing
+    # Set up 3x3 linear system for remaining coefficients
+    # Matrix A for boundary conditions at t=T
+    A = np.array([
+        [T**3, T**4, T**5],
+        [3*T**2, 4*T**3, 5*T**4],
+        [6*T, 12*T**2, 20*T**3]
+    ])
+    
+    # Vector b
+    b = np.array([
+        pf - a0 - a1*T - a2*T**2,
+        vf - a1 - 2*a2*T,
+        af - 2*a2
+    ])
+    
+    # Solve for [a3, a4, a5]
+    a3, a4, a5 = np.linalg.solve(A, b)
+    
+    return np.array([a0, a1, a2, a3, a4, a5])
 
 
 def quartic_coefficients(
@@ -135,9 +156,28 @@ def quartic_coefficients(
     p0, v0, a0_val = start
     vf, af = end_vel
     
-    # TODO: Implement this function
+    # Set first 3 coefficients from initial conditions
+    a0 = p0
+    a1 = v0
+    a2 = a0_val / 2.0
     
-    pass  # Remove this line when implementing
+    # Set up 2x2 linear system for remaining coefficients
+    # Matrix A for boundary conditions at t=T
+    A = np.array([
+        [3*T**2, 4*T**3],
+        [6*T, 12*T**2]
+    ])
+    
+    # Vector b
+    b = np.array([
+        vf - a1 - 2*a2*T,
+        af - 2*a2
+    ])
+    
+    # Solve for [a3, a4]
+    a3, a4 = np.linalg.solve(A, b)
+    
+    return np.array([a0, a1, a2, a3, a4])
 
 
 def evaluate_polynomial(coeffs: np.ndarray, t: float) -> Tuple[float, float, float]:
@@ -160,9 +200,27 @@ def evaluate_polynomial(coeffs: np.ndarray, t: float) -> Tuple[float, float, flo
     
     Hint: Use a loop or vectorized operations
     """
-    # TODO: Implement this function
+    # Position: p(t) = Σ aᵢ * tⁱ
+    position = 0.0
+    velocity = 0.0
+    acceleration = 0.0
     
-    pass  # Remove this line when implementing
+    for i, coeff in enumerate(coeffs):
+        if i == 0:
+            position += coeff
+        else:
+            t_power = t ** i
+            position += coeff * t_power
+            
+            # Velocity: p'(t) = Σ i * aᵢ * tⁱ⁻¹
+            if i >= 1:
+                velocity += i * coeff * (t ** (i - 1))
+            
+            # Acceleration: p''(t) = Σ i*(i-1) * aᵢ * tⁱ⁻²
+            if i >= 2:
+                acceleration += i * (i - 1) * coeff * (t ** (i - 2))
+    
+    return (position, velocity, acceleration)
 
 
 def compute_jerk(coeffs: np.ndarray, t: float) -> float:
@@ -181,9 +239,13 @@ def compute_jerk(coeffs: np.ndarray, t: float) -> float:
     Algorithm:
         Jerk: p'''(t) = Σ i*(i-1)*(i-2) * aᵢ * tⁱ⁻³ for i >= 3
     """
-    # TODO: Implement this function
+    jerk = 0.0
     
-    pass  # Remove this line when implementing
+    # Jerk: p'''(t) = Σ i*(i-1)*(i-2) * aᵢ * tⁱ⁻³ for i >= 3
+    for i in range(3, len(coeffs)):
+        jerk += i * (i - 1) * (i - 2) * coeffs[i] * (t ** (i - 3))
+    
+    return jerk
 
 
 def generate_trajectory(
@@ -214,9 +276,32 @@ def generate_trajectory(
            c. Create TrajectoryState and append to list
         3. Return Trajectory(states, T, d_coeffs, s_coeffs)
     """
-    # TODO: Implement this function
+    states = []
     
-    pass  # Remove this line when implementing
+    # Sample from t=0 to T with step dt
+    t = 0.0
+    while t <= T + 1e-9:  # Add small epsilon to handle floating point precision
+        # Evaluate d polynomial
+        d, d_dot, d_ddot = evaluate_polynomial(d_coeffs, t)
+        
+        # Evaluate s polynomial
+        s, s_dot, s_ddot = evaluate_polynomial(s_coeffs, t)
+        
+        # Create TrajectoryState and append
+        state = TrajectoryState(
+            t=t,
+            s=s,
+            d=d,
+            s_dot=s_dot,
+            d_dot=d_dot,
+            s_ddot=s_ddot,
+            d_ddot=d_ddot
+        )
+        states.append(state)
+        
+        t += dt
+    
+    return Trajectory(states=states, T=T, d_coeffs=d_coeffs, s_coeffs=s_coeffs)
 
 
 def generate_candidate_trajectories(
