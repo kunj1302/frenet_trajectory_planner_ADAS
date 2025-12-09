@@ -205,7 +205,7 @@ class SetFollowCommand(ActionNode):
     Matches the lead vehicle's speed with a small buffer.
     """
 
-    def __init__(self, speed_buffer: float = 2.0):
+    def __init__(self, speed_buffer: float = 1.0):
         super().__init__("SetFollowCommand")
         self.speed_buffer = speed_buffer
 
@@ -415,7 +415,8 @@ if __name__ == "__main__":
     print("\n5. Testing SetFollowCommand:")
 
     env.vehicle_ahead_speed = 22.0
-    node = SetFollowCommand()
+    #explicitly set speed buffer to 2.0 for this test to match expected speed, otherwise default is 1.0
+    node = SetFollowCommand(speed_buffer=2.0)
     result = node.update()
     cmd = blackboard.behavior_command
     expected_speed = 20.0  # 22 - 2 buffer
