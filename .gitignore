@@ -41,3 +41,11 @@
 *.dwo
 
 docs/_build
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.env
+
+.idea/
+.vscode/
