@@ -90,7 +90,7 @@ class BehaviorPlanner:
         ])
         follow_seq = Sequence("FollowVehicle", [
             IsVehicleAhead(),
-            SetFollowCommand(self.speed_limit)
+            SetFollowCommand()
         ])
         keep_seq = Sequence("LaneKeep", [
             SetLaneKeepCommand(self.speed_limit)

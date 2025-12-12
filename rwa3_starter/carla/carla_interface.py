@@ -752,14 +752,14 @@ class CarlaInterface:
 
         # STEP 3: Calculate lateral offset
         # ego_d = self._calculate_lateral_offset(ego_transform, ego_waypoint)
+        env.speed_limit = self.config.speed_limit
+
         ego_transform = self.ego_vehicle.get_transform()
         ego_velocity = self.ego_vehicle.get_velocity()
-        ego_waypoint = self.map.get_waypoint(ego_transform.location)
-
-
         env.ego_speed = np.sqrt(ego_velocity.x**2 + ego_velocity.y**2 + ego_velocity.z**2)
+
+        ego_waypoint = self.map.get_waypoint(ego_transform.location)
         env.ego_d = self._calculate_lateral_offset(ego_transform, ego_waypoint)
-        env.speed_limit = self.config.speed_limit
 
         # =====================================================================
         # TODO: Check lane existence
