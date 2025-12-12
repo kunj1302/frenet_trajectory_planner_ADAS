@@ -80,9 +80,44 @@ def compute_total_cost(
     if weights is None:
         weights = CostWeights()
     
-    # TODO: Implement cost computation
+    # Compute time step from trajectory states
+    if len(traj.states) < 2:
+        dt = 0.1  # Default
+    else:
+        dt = traj.states[1].t - traj.states[0].t
     
-    pass  # Remove this line when implementing
+    # 1. Jerk cost: Integral of squared jerk over trajectory
+    J_jerk = 0.0
+    for state in traj.states:
+        # Compute jerk from polynomial coefficients
+        j_s = compute_jerk(traj.s_coeffs, state.t)
+        j_d = compute_jerk(traj.d_coeffs, state.t)
+        J_jerk += (j_s**2 + j_d**2) * dt
+    
+    # 2. Time cost: Trajectory duration
+    J_time = traj.T
+    
+    # 3. Lateral deviation: Final lateral position error
+    d_final = traj.states[-1].d
+    J_d = (d_final - target_d)**2
+    
+    # 4. Speed deviation: Final speed error
+    v_final = traj.states[-1].s_dot
+    J_v = (v_final - target_speed)**2
+    
+    # 5. Acceleration cost: Integral of squared acceleration
+    J_accel = 0.0
+    for state in traj.states:
+        J_accel += (state.s_ddot**2 + state.d_ddot**2) * dt
+    
+    # Total weighted cost
+    total_cost = (weights.w_jerk * J_jerk + 
+                  weights.w_time * J_time + 
+                  weights.w_d * J_d + 
+                  weights.w_v * J_v + 
+                  weights.w_accel * J_accel)
+    
+    return total_cost
 
 
 def check_feasibility(
@@ -126,9 +161,32 @@ def check_feasibility(
     if limits is None:
         limits = FeasibilityLimits()
     
-    # TODO: Implement feasibility checking
+    # Check each state in the trajectory
+    for state in traj.states:
+        # 1. Velocity bounds: 0 <= s_dot <= max_velocity
+        if state.s_dot < 0.0 or state.s_dot > limits.max_velocity:
+            return False
+        
+        # 2. Longitudinal acceleration: max_decel <= s_ddot <= max_accel
+        if state.s_ddot < limits.max_deceleration or state.s_ddot > limits.max_acceleration:
+            return False
+        
+        # 3. Lateral acceleration: |d_ddot| <= max_lateral_accel
+        if abs(state.d_ddot) > limits.max_lateral_accel:
+            return False
     
-    pass  # Remove this line when implementing
+    # Check jerk bounds for each time step
+    for state in traj.states:
+        # Compute jerk from polynomial coefficients
+        j_s = compute_jerk(traj.s_coeffs, state.t)
+        j_d = compute_jerk(traj.d_coeffs, state.t)
+        
+        # 4. Jerk bounds: |jerk| <= max_jerk (for both s and d)
+        if abs(j_s) > limits.max_jerk or abs(j_d) > limits.max_jerk:
+            return False
+    
+    # All constraints satisfied
+    return True
 
 
 def select_best_trajectory(
@@ -170,9 +228,29 @@ def select_best_trajectory(
     if limits is None:
         limits = FeasibilityLimits()
     
-    # TODO: Implement trajectory selection
+    best = None
+    best_cost = float('inf')
     
-    pass  # Remove this line when implementing
+    # For each trajectory in candidates
+    for traj in candidates:
+        # Check feasibility - if fails, continue to next
+        if not check_feasibility(traj, limits):
+            continue
+        
+        # Mark trajectory as feasible
+        traj.feasible = True
+        
+        # Compute cost
+        cost = compute_total_cost(traj, target_d, target_speed, weights)
+        traj.cost = cost
+        
+        # If cost < best_cost, update best and best_cost
+        if cost < best_cost:
+            best = traj
+            best_cost = cost
+    
+    # Return best trajectory (or None if no feasible trajectory found)
+    return best
 
 
 def get_top_trajectories(

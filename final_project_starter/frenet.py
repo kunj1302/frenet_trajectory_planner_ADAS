@@ -109,21 +109,56 @@ def cartesian_to_frenet(x: float, y: float, ref_path: ReferencePath) -> Tuple[fl
     
     Hint: Use np.linalg.norm for distance computation
     """
-    # Find the closest point on the reference path
+    # More accurate nearest-point search by projecting onto each segment
     point = np.array([x, y])
-    distances = np.linalg.norm(ref_path.points - point, axis=1)
-    closest_idx = np.argmin(distances)
-    
-    # Get arc length s at the closest point
-    s = ref_path.s_values[closest_idx]
-    
-    # Compute lateral offset d
-    # Vector from path point to (x, y)
-    offset_vector = point - ref_path.points[closest_idx]
-    # Dot product with normal vector (positive = left)
-    d = np.dot(offset_vector, ref_path.normals[closest_idx])
-    
-    return (s, d)
+    points = ref_path.points
+    s_values = ref_path.s_values
+
+    best_dist = float('inf')
+    best_s = 0.0
+    best_d = 0.0
+
+    # Iterate over segments and compute projection onto segment
+    for i in range(len(points) - 1):
+        p0 = points[i]
+        p1 = points[i + 1]
+        seg = p1 - p0
+        seg_len2 = np.dot(seg, seg)
+        if seg_len2 <= 1e-9:
+            continue
+
+        # projection parameter t in [0,1]
+        t = np.dot(point - p0, seg) / seg_len2
+        t_clamped = max(0.0, min(1.0, t))
+        proj = p0 + t_clamped * seg
+
+        dist = np.linalg.norm(point - proj)
+        if dist < best_dist:
+            best_dist = dist
+            # arc length at projection
+            seg_length = s_values[i + 1] - s_values[i]
+            s_proj = s_values[i] + t_clamped * seg_length
+
+            # tangent and normal for the segment
+            if seg_length > 1e-9:
+                tangent = seg / seg_length
+            else:
+                tangent = np.array([0.0, 0.0])
+            normal = np.array([-tangent[1], tangent[0]])
+
+            # signed lateral offset (positive = left)
+            offset_vec = point - proj
+            d_val = np.dot(offset_vec, normal)
+
+            best_s = s_proj
+            best_d = d_val
+
+    # Fallback: if no segment found (degenerate path), use first waypoint
+    if best_dist == float('inf'):
+        best_s = s_values[0]
+        best_d = np.dot(np.array([x, y]) - points[0], ref_path.normals[0])
+
+    return (best_s, best_d)
 
 
 def frenet_to_cartesian(s: float, d: float, ref_path: ReferencePath) -> Tuple[float, float]:
