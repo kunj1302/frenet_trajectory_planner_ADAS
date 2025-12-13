@@ -200,25 +200,45 @@ def evaluate_polynomial(coeffs: np.ndarray, t: float) -> Tuple[float, float, flo
     
     Hint: Use a loop or vectorized operations
     """
-    # Position: p(t) = Σ aᵢ * tⁱ
+    # Compute powers incrementally to avoid redundant calculations
     position = 0.0
     velocity = 0.0
     acceleration = 0.0
     
-    for i, coeff in enumerate(coeffs):
-        if i == 0:
-            position += coeff
-        else:
-            t_power = t ** i
-            position += coeff * t_power
-            
-            # Velocity: p'(t) = Σ i * aᵢ * tⁱ⁻¹
-            if i >= 1:
-                velocity += i * coeff * (t ** (i - 1))
-            
-            # Acceleration: p''(t) = Σ i*(i-1) * aᵢ * tⁱ⁻²
-            if i >= 2:
-                acceleration += i * (i - 1) * coeff * (t ** (i - 2))
+    # Handle constant term (i=0)
+    if len(coeffs) > 0:
+        position += coeffs[0]
+    
+    # Compute powers incrementally: t^0, t^1, t^2, ...
+    # Reuse previous powers for efficiency
+    # For term i, we need:
+    # - t^i for position
+    # - t^(i-1) for velocity (when i >= 1)
+    # - t^(i-2) for acceleration (when i >= 2)
+    t_power_prev2 = 1.0  # t^0 (for acceleration when i>=2)
+    t_power_prev1 = 1.0  # t^0 initially, will become t^1, t^2, ... (for velocity when i>=1)
+    
+    for i in range(1, len(coeffs)):
+        coeff = coeffs[i]
+        
+        # Current power: t^i = t^(i-1) * t
+        t_power = t_power_prev1 * t
+        
+        # Position: p(t) = Σ aᵢ * tⁱ
+        position += coeff * t_power
+        
+        # Velocity: p'(t) = Σ i * aᵢ * tⁱ⁻¹
+        # For term i, derivative is i * aᵢ * t^(i-1) = i * aᵢ * t_power_prev1
+        velocity += i * coeff * t_power_prev1
+        
+        # Acceleration: p''(t) = Σ i*(i-1) * aᵢ * tⁱ⁻²
+        # For term i, second derivative is i*(i-1) * aᵢ * t^(i-2) = i*(i-1) * aᵢ * t_power_prev2
+        if i >= 2:
+            acceleration += i * (i - 1) * coeff * t_power_prev2
+        
+        # Update for next iteration
+        t_power_prev2 = t_power_prev1  # t^(i-1) becomes t^(i-2) for next iteration
+        t_power_prev1 = t_power         # t^i becomes t^(i-1) for next iteration
     
     return (position, velocity, acceleration)
 
