@@ -1,10 +1,10 @@
 # ENPM 818Z RWA3 + Final Project
 
 ## Group 2 Team Info
-- Manas Desai (UID: <>)
-- Pranav Deshakulkarni Manjunath (UID: <>)
-- Kunj Nehal Golwala (UID: <>)
-- Tirth Sadaria (UID: <>)
+- Manas Desai (UID: 120998973)
+- Pranav Deshakulkarni Manjunath (UID: 121162090)
+- Kunj Nehal Golwala (UID: 121118271)
+- Tirth Sadaria (UID: 121322876)
 - Anirudh Swarankar (UID: 121150653)
 
 ## RWA3
@@ -216,14 +216,3 @@ NOTE: Colors may be off. Done to reduce gif file size
 │   └── test_output.txt
 ├── ...
 ```
-
-
-## Final Project
-
-## Setup
-
-## How to run ?
-
-## Implementation Notes
-
-## Results
