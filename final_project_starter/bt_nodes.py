@@ -27,7 +27,7 @@ from bt_framework import (
 
 SPEED_LIMIT = 31.0       # m/s (~70 mph)
 LANE_WIDTH = 3.5         # meters
-FOLLOW_DISTANCE = 50.0   # meters - distance to trigger following
+FOLLOW_DISTANCE = 75.0   # meters - distance to trigger following
 SLOW_THRESHOLD = 5.0     # m/s - speed difference to consider vehicle "slow"
 
 
@@ -205,9 +205,10 @@ class SetFollowCommand(ActionNode):
     Matches the lead vehicle's speed with a small buffer.
     """
 
-    def __init__(self, speed_buffer: float = 1.0):
+    def __init__(self, speed_limit = SPEED_LIMIT, speed_buffer: float = 1.0):
         super().__init__("SetFollowCommand")
         self.speed_buffer = speed_buffer
+        self.speed_limit = speed_limit
 
     def update(self) -> Status:
         """
@@ -231,10 +232,8 @@ class SetFollowCommand(ActionNode):
         # TODO: Implement this action
 
         env = blackboard.env_state
-        # print(f"Vehicle ahead speed: {env.vehicle_ahead_speed} m/s")
-        # print(f"Speed buffer: {self.speed_buffer} m/s")
-        follow_speed = max(0.0, env.vehicle_ahead_speed - self.speed_buffer
-        )
+        follow_speed = min(max(0.0, env.vehicle_ahead_speed - self.speed_buffer), self.speed_limit)
+
         # print(f"Follow speed set to: {follow_speed} m/s")
         command = BehaviorCommand(
             behavior=BehaviorType.FOLLOW_VEHICLE,
