@@ -8,8 +8,13 @@
 - Anirudh Swarankar (UID: 121150653)
 
 ## RWA3
+Implement a behavioral planner using Behavior Trees that decides high-level driving maneuvers for an autonomous vehicle.
 
 ## Setup
+
+
+
+
 
 ## How to run ?
 
@@ -99,7 +104,20 @@ python3 carla_simulator.py --scenario overtake --duration 90
 
 ## Results
 
+### Standalone Simulator
+![Sim gif](rwa3_starter/results/readme_assets/sim.gif)
 
+### Carla - LANE KEEP
+![Carla lane keep](rwa3_starter/results/readme_assets/carla1.gif)
+
+### Carla - FOLLOW
+![Carla follow](rwa3_starter/results/readme_assets/carla2.gif)
+
+### Carla - OVERTAKE
+![Carla overtake](rwa3_starter/results/readme_assets/carla3.gif)
+
+## Video link
+- [DRIVE](https://drive.google.com/drive/folders/1Rsvdy8JnLirCMn_t1PPofWUzr5TbG_1h?usp=drive_link)
 
 ## Final Project
 
