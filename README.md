@@ -1,5 +1,30 @@
-# enpm818Z-fall-2025
+# ENPM 818Z RWA3 + Final Project
 
-## 📘 Assignment 2
+## Group 2 Team Info
+- Manas Desai (UID: <>)
+- Pranav Deshakulkarni Manjunath (UID: <>)
+- Kunj Nehal Golwala (UID: <>)
+- Tirth Sadaria (UID: <>)
+- Anirudh Swarankar (UID: 121150653)
 
-👉 [View Assignment 2 Documentation](https://enpm818z-fall2025.readthedocs.io/en/latest/assignments/rwaII.html)
+## RWA3
+
+## Setup
+
+## How to run ?
+
+## Implementation Notes
+
+## Results
+
+
+
+## Final Project
+
+## Setup
+
+## How to run ?
+
+## Implementation Notes
+
+## Results
