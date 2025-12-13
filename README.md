@@ -41,7 +41,7 @@ docker restart Carla
 ```
 # Step 2.1: Navigate to your CARLA installation directory
 cd /path/to/CARLA_0.9.16/Import
-ln -snf AdditionalMaps_0.9.16.tar.gz ~/Downloads/AdditionalMaps_0.9.16.tar.gz
+ln -snf ~/Downloads/AdditionalMaps_0.9.16.tar.gz AdditionalMaps_0.9.16.tar.gz
 cd /path/to/CARLA_0.9.16/
 ./ImportAssets.sh
 
