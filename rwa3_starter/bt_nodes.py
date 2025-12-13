@@ -233,9 +233,8 @@ class SetFollowCommand(ActionNode):
         env = blackboard.env_state
         # print(f"Vehicle ahead speed: {env.vehicle_ahead_speed} m/s")
         # print(f"Speed buffer: {self.speed_buffer} m/s")
-        follow_speed = max(0.0, env.vehicle_ahead_speed - self.speed_buffer
-        )
-        # print(f"Follow speed set to: {follow_speed} m/s")
+        follow_speed = max(0.0, env.vehicle_ahead_speed - self.speed_buffer)
+        # print(f"Calculated follow speed: {follow_speed} m/s")
         command = BehaviorCommand(
             behavior=BehaviorType.FOLLOW_VEHICLE,
             target_d=0.0,
